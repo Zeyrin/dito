@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprimerie en ligne : flyers, cartes de visite, affiches | Hello Dito</title>
+<meta name="description" content="Flyers, cartes de visite, affiches, roll-up et objets pub imprimés par un vrai atelier depuis 30 ans, livrés partout en France. Fichier vérifié par un humain, devis gratuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#FF6A1F; --orange-2:#FF9A4D; --peach:#FFE3CC; --cream:#FFF6EC;
+  --brown:#3B2116; --brown-2:#6B3F2A; --taupe:#A07C66; --leaf:#7FA37A;
+  --r:22px;
+  --display:"Bricolage Grotesque", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --hand:"Caveat", "Comic Sans MS", cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--display);background:var(--cream);color:var(--brown);font-size:17px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.hand{font-family:var(--hand);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font-weight:800;font-size:17px;border:3px solid var(--brown);transition:transform .15s, box-shadow .15s;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:5px 5px 0 var(--brown)}
+.btn-ghost{background:#fff;color:var(--brown);box-shadow:5px 5px 0 var(--brown)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--brown)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--brown)}
+.sticker{display:inline-block;background:#fff;border:3px solid var(--brown);border-radius:14px;padding:6px 14px;font-weight:800;box-shadow:3px 3px 0 var(--brown)}
+
+/* bandeau maquette */
+.demo{background:var(--brown);color:var(--peach);font-size:13px;text-align:center;padding:6px 12px}
+
+/* marquee */
+.marquee{background:var(--orange);color:#fff;border-bottom:3px solid var(--brown);overflow:hidden;white-space:nowrap;font-weight:800;font-size:15px}
+.marquee-track{display:inline-block;padding:10px 0;animation:defile 28s linear infinite}
+.marquee span{margin:0 28px}
+@keyframes defile{to{transform:translateX(-50%)}}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:3px solid var(--brown)}
+.nav{display:flex;align-items:center;gap:28px;height:78px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.02em}
+.logo svg{width:48px;height:48px}
+.logo b{color:var(--orange)}
+.nav ul{display:flex;gap:22px;list-style:none;font-weight:600;margin-left:12px}
+.nav ul a{position:relative}
+.nav ul a:hover{color:var(--orange)}
+.nav .spacer{flex:1}
+.nav .cart{width:46px;height:46px;border:3px solid var(--brown);border-radius:50%;display:grid;place-items:center;background:#fff;position:relative}
+.nav .cart i{position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font-style:normal;font-size:12px;font-weight:800;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--brown)}
+.nav .btn{padding:11px 20px;font-size:15px}
+.burger{display:none}
+
+/* hero */
+.hero{position:relative;padding:64px 0 90px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:var(--peach);border:2px solid var(--brown);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:22px}
+h1{font-size:clamp(44px,6.4vw,86px);line-height:.95;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;color:var(--orange);position:relative;white-space:nowrap}
+h1 em::after{content:"";position:absolute;left:-4px;right:-4px;bottom:4px;height:14px;background:var(--peach);z-index:-1;border-radius:8px;transform:rotate(-1.5deg)}
+.hero p.lead{font-size:21px;max-width:540px;margin:24px 0 32px;color:var(--brown-2)}
+.hero .ctas{display:flex;gap:16px;flex-wrap:wrap}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;font-weight:600;font-size:15px}
+.trust span{display:flex;align-items:center;gap:8px}
+.trust span::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--orange);border:2px solid var(--brown)}
+.hero-art{position:relative;aspect-ratio:1/1}
+.blob{position:absolute;inset:4% 2% 2% 4%;background:var(--orange);border:3px solid var(--brown);border-radius:46% 54% 42% 58% / 52% 44% 56% 48%;box-shadow:10px 10px 0 var(--brown)}
+.hero-art .koala{position:absolute;inset:0;width:100%;height:100%;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-1deg)}}
+.float{position:absolute;font-size:15px}
+.f1{top:4%;left:-6%;transform:rotate(-8deg)}
+.f2{bottom:12%;right:-4%;transform:rotate(6deg);background:var(--leaf);color:#fff}
+.f3{top:42%;left:-12%;transform:rotate(4deg)}
+.note{position:absolute;right:-2%;top:2%;font-family:var(--hand);font-size:26px;color:var(--brown-2);transform:rotate(8deg);text-align:center;line-height:1}
+.note svg{margin:4px auto 0}
+.leaf{position:absolute;opacity:.9}
+
+/* sections */
+section{padding:90px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:40px;flex-wrap:wrap}
+h2{font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.03em;font-weight:800}
+h2 .o{color:var(--orange)}
+.sec-head p{max-width:420px;color:var(--brown-2)}
+.aside{font-family:var(--hand);font-size:24px;color:var(--orange);transform:rotate(-3deg);display:inline-block}
+
+/* produits */
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.prod{background:#fff;border:3px solid var(--brown);border-radius:var(--r);overflow:hidden;box-shadow:6px 6px 0 var(--brown);transition:transform .15s, box-shadow .15s;display:flex;flex-direction:column}
+.prod:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 var(--brown)}
+.prod .vis{height:170px;display:grid;place-items:center;border-bottom:3px solid var(--brown);position:relative}
+.prod .vis .tag{position:absolute;top:12px;left:12px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--brown);color:#fff;font-weight:800}
+.prod .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod h3{font-size:21px;letter-spacing:-.01em}
+.prod .meta{font-size:14px;color:var(--taupe)}
+.prod .price{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:end}
+.prod .price b{font-size:15px}
+.prod .price b span{font-size:26px;color:var(--orange)}
+.prod .go{width:40px;height:40px;border-radius:50%;border:3px solid var(--brown);display:grid;place-items:center;font-weight:800;background:var(--peach)}
+.bg1{background:var(--peach)}.bg2{background:#FFD0A8}.bg3{background:#F3E1D2}.bg4{background:#FFC28F}
+
+/* pourquoi */
+.why{background:var(--brown);color:var(--cream);border-top:3px solid var(--brown);border-bottom:3px solid var(--brown);position:relative;overflow:hidden}
+.why h2 .o{color:var(--orange-2)}
+.why .sec-head p{color:#E9CDB8}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--cream);color:var(--brown);border:3px solid var(--brown);border-radius:var(--r);padding:28px;box-shadow:6px 6px 0 var(--orange)}
+.card .ico{width:58px;height:58px;border-radius:16px;background:var(--orange);border:3px solid var(--brown);display:grid;place-items:center;font-size:28px;margin-bottom:18px}
+.card h3{font-size:23px;line-height:1.1;margin-bottom:10px}
+.card p{color:var(--brown-2);font-size:16px}
+.card:nth-child(2){transform:rotate(1deg)}
+.card:nth-child(4){transform:rotate(-1deg)}
+
+/* étapes */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
+.step{position:relative;padding:30px 26px 28px;border:3px dashed var(--brown);border-radius:var(--r);background:#fff}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-26px;left:22px;width:52px;height:52px;border-radius:50%;background:var(--orange);color:#fff;border:3px solid var(--brown);display:grid;place-items:center;font-weight:800;font-size:24px}
+.step h3{font-size:24px;margin:14px 0 8px}
+.step p{color:var(--brown-2)}
+.step .hand{display:block;margin-top:12px;color:var(--orange);font-size:22px}
+
+/* koala manifeste */
+.manif{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:center}
+.manif-art{position:relative;background:var(--peach);border:3px solid var(--brown);border-radius:50%;aspect-ratio:1/1;box-shadow:8px 8px 0 var(--brown)}
+.manif-art svg{position:absolute;inset:6%;width:88%;height:88%}
+.facts{display:grid;gap:14px;margin-top:26px}
+.fact{display:flex;gap:16px;align-items:flex-start;background:#fff;border:3px solid var(--brown);border-radius:18px;padding:16px 18px}
+.fact b{min-width:120px;font-size:15px;color:var(--taupe);text-transform:uppercase;letter-spacing:.04em}
+.fact s{color:var(--taupe)}
+.family{margin-top:26px;display:flex;align-items:center;gap:18px;background:var(--orange);color:#fff;border:3px solid var(--brown);border-radius:18px;padding:16px 20px;box-shadow:5px 5px 0 var(--brown)}
+.family svg{flex:none}
+
+/* métiers */
+.metiers{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-auto-rows:minmax(200px,auto);gap:22px}
+.met{border:3px solid var(--brown);border-radius:var(--r);padding:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:6px 6px 0 var(--brown)}
+.met h3{font-size:30px;letter-spacing:-.02em;line-height:1}
+.met p{margin-top:8px;font-size:16px;max-width:420px}
+.met .big{position:absolute;top:18px;right:20px;font-size:13px}
+.met.m1{grid-row:span 2;background:var(--orange);color:#fff}
+.met.m1 h3{font-size:44px}
+.met.m2{background:#fff}.met.m3{background:var(--peach)}.met.m4{background:var(--brown);color:var(--cream)}.met.m5{background:#FFD0A8}
+
+/* équipe */
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.mate{text-align:center}
+.mate .ph{aspect-ratio:1/1;border-radius:50%;border:3px solid var(--brown);background:var(--peach);display:grid;place-items:center;font-size:34px;font-weight:800;margin-bottom:12px;position:relative}
+.mate:nth-child(odd) .ph{background:#FFD0A8}
+.mate .ph .hand{position:absolute;bottom:-8px;right:-6px;background:#fff;border:2px solid var(--brown);border-radius:10px;padding:0 8px;font-size:18px;transform:rotate(-6deg)}
+.mate b{display:block;font-size:19px}
+.mate span{font-size:14px;color:var(--taupe)}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+details{background:#fff;border:3px solid var(--brown);border-radius:18px;padding:18px 22px}
+details[open]{box-shadow:5px 5px 0 var(--orange)}
+summary{cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:26px;line-height:.8;color:var(--orange)}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px;color:var(--brown-2)}
+
+/* cta */
+.cta{background:var(--orange);border-top:3px solid var(--brown);border-bottom:3px solid var(--brown);position:relative;overflow:hidden}
+.cta-in{display:grid;grid-template-columns:1.3fr .7fr;gap:30px;align-items:center}
+.cta h2{color:#fff}
+.cta p{color:#fff;font-size:20px;margin:18px 0 28px;max-width:560px}
+.cta form{display:flex;gap:12px;flex-wrap:wrap}
+.cta input{flex:1;min-width:240px;padding:16px 22px;border-radius:999px;border:3px solid var(--brown);font:inherit;font-size:17px;background:var(--cream)}
+.cta .koala-peek{width:100%;max-width:320px;margin-left:auto}
+
+/* footer */
+footer{background:var(--brown);color:var(--peach);padding:70px 0 30px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;font-size:16px;margin-bottom:12px}
+footer ul{list-style:none;display:grid;gap:6px;font-size:15px}
+footer a:hover{color:var(--orange-2)}
+.foot .logo{color:#fff}
+.foot p{font-size:15px;margin-top:12px;max-width:320px}
+.legal{border-top:1px solid #6B3F2A;margin-top:46px;padding-top:20px;font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* responsive */
+@media (max-width:980px){
+  .nav ul,.nav .btn{display:none}
+  .burger{display:grid;width:46px;height:46px;border:3px solid var(--brown);border-radius:50%;place-items:center;background:#fff;font-weight:800}
+  .hero-grid,.manif,.cta-in{grid-template-columns:1fr}
+  .hero{padding-top:36px}
+  .hero-art{max-width:440px;margin:10px auto 0;width:92%}
+  .products{grid-template-columns:repeat(2,1fr)}
+  .why-grid,.steps{grid-template-columns:1fr}
+  .steps{gap:44px}
+  .metiers{grid-template-columns:1fr 1fr}
+  .met.m1{grid-column:span 2;grid-row:auto}
+  .team{grid-template-columns:repeat(3,1fr)}
+  .faq{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr 1fr}
+  .manif-art{max-width:380px;width:100%;margin:0 auto}
+  .cta .koala-peek{margin:0 auto;max-width:240px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  section{padding:64px 0}
+  .products{gap:14px}
+  .prod .vis{height:120px}
+  .prod .body{padding:14px}
+  .prod h3{font-size:18px}
+  .prod .price b span{font-size:22px}
+  .metiers{grid-template-columns:1fr}
+  .met.m1{grid-column:auto}
+  .team{grid-template-columns:repeat(2,1fr)}
+  .foot{grid-template-columns:1fr}
+  .f3{display:none}
+  .f1{left:0}
+  .f2{right:0}
+  .fact{flex-direction:column;gap:4px}
+  .hero .ctas .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ Koala (symbole réutilisable) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="koala-head" viewBox="0 0 200 180">
+      <!-- oreilles -->
+      <circle cx="38" cy="58" r="36" fill="#A07C66" stroke="#3B2116" stroke-width="5"/>
+      <circle cx="162" cy="58" r="36" fill="#A07C66" stroke="#3B2116" stroke-width="5"/>
+      <circle cx="40" cy="60" r="20" fill="#FFE3CC"/>
+      <circle cx="160" cy="60" r="20" fill="#FFE3CC"/>
+      <path d="M22 44 q6 -6 12 0 M18 58 q6 -6 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M166 44 q6 -6 12 0 M170 58 q6 -6 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- tête -->
+      <ellipse cx="100" cy="100" rx="70" ry="64" fill="#B89380" stroke="#3B2116" stroke-width="5"/>
+      <!-- joues -->
+      <ellipse cx="58" cy="118" rx="13" ry="8" fill="#FF9A4D" opacity=".8"/>
+      <ellipse cx="142" cy="118" rx="13" ry="8" fill="#FF9A4D" opacity=".8"/>
+      <!-- yeux -->
+      <ellipse cx="70" cy="92" rx="7" ry="9" fill="#3B2116"/>
+      <ellipse cx="130" cy="92" rx="7" ry="9" fill="#3B2116"/>
+      <circle cx="72" cy="88" r="2.5" fill="#fff"/>
+      <circle cx="132" cy="88" r="2.5" fill="#fff"/>
+      <!-- nez -->
+      <path d="M100 82 c22 0 26 16 24 30 c-2 16 -12 24 -24 24 c-12 0 -22 -8 -24 -24 c-2 -14 2 -30 24 -30z" fill="#3B2116"/>
+      <ellipse cx="92" cy="94" rx="6" ry="4" fill="#6B3F2A"/>
+      <!-- sourire -->
+      <path d="M88 146 q12 9 24 0" stroke="#3B2116" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="koala-full" viewBox="0 0 400 400">
+      <!-- corps -->
+      <path d="M95 390 c-10 -90 20 -170 105 -170 c85 0 115 80 105 170z" fill="#B89380" stroke="#3B2116" stroke-width="6"/>
+      <path d="M150 390 c-4 -60 12 -110 50 -110 c38 0 54 50 50 110z" fill="#FFE3CC"/>
+      <!-- flyer tenu -->
+      <g transform="rotate(-7 200 300)">
+        <rect x="128" y="236" width="144" height="118" rx="10" fill="#fff" stroke="#3B2116" stroke-width="6"/>
+        <rect x="144" y="252" width="112" height="44" rx="6" fill="#FF6A1F"/>
+        <text x="200" y="282" text-anchor="middle" font-family="Bricolage Grotesque, Arial, sans-serif" font-weight="800" font-size="24" fill="#fff">hello!</text>
+        <rect x="144" y="306" width="80" height="8" rx="4" fill="#E2C7B2"/>
+        <rect x="144" y="322" width="100" height="8" rx="4" fill="#E2C7B2"/>
+      </g>
+      <!-- pattes -->
+      <ellipse cx="128" cy="290" rx="28" ry="22" fill="#B89380" stroke="#3B2116" stroke-width="6" transform="rotate(-20 128 290)"/>
+      <ellipse cx="274" cy="284" rx="28" ry="22" fill="#B89380" stroke="#3B2116" stroke-width="6" transform="rotate(20 274 284)"/>
+      <path d="M112 282 l6 10 M124 278 l4 12 M262 276 l-4 12 M274 278 l-6 12" stroke="#3B2116" stroke-width="4" stroke-linecap="round"/>
+      <!-- tête -->
+      <use href="#koala-head" x="70" y="40" width="260" height="234"/>
+      <!-- brin d'eucalyptus -->
+      <g transform="translate(276 56) rotate(24)">
+        <path d="M0 0 q6 30 2 60" stroke="#3B2116" stroke-width="4" fill="none"/>
+        <ellipse cx="-10" cy="16" rx="12" ry="7" fill="#7FA37A" stroke="#3B2116" stroke-width="3" transform="rotate(-30 -10 16)"/>
+        <ellipse cx="14" cy="30" rx="12" ry="7" fill="#7FA37A" stroke="#3B2116" stroke-width="3" transform="rotate(30 14 30)"/>
+        <ellipse cx="-8" cy="44" rx="12" ry="7" fill="#7FA37A" stroke="#3B2116" stroke-width="3" transform="rotate(-30 -8 44)"/>
+      </g>
+    </symbol>
+
+    <symbol id="elephant" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="52" rx="34" ry="30" fill="#A07C66" stroke="#3B2116" stroke-width="4"/>
+      <ellipse cx="26" cy="46" rx="20" ry="24" fill="#B89380" stroke="#3B2116" stroke-width="4"/>
+      <ellipse cx="94" cy="46" rx="20" ry="24" fill="#B89380" stroke="#3B2116" stroke-width="4"/>
+      <path d="M60 60 c0 18 -4 30 -14 30" stroke="#3B2116" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M60 60 c0 18 -4 30 -14 30" stroke="#A07C66" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="48" cy="46" r="4" fill="#3B2116"/><circle cx="72" cy="46" r="4" fill="#3B2116"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="demo">Maquette de refonte · direction « koala » · non officielle · prix et délais = à valider</div>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>🚚 Livraison partout en France</span><span>✦ Fichier vérifié par un humain, gratuitement</span><span>✦ Un vrai atelier depuis 30 ans</span><span>🌿 Encres Imprim'Vert</span><span>✦ Devis gratuit</span><span>🐨 Aucun koala n'a été stressé pendant l'impression</span>
+    <span>🚚 Livraison partout en France</span><span>✦ Fichier vérifié par un humain, gratuitement</span><span>✦ Un vrai atelier depuis 30 ans</span><span>🌿 Encres Imprim'Vert</span><span>✦ Devis gratuit</span><span>🐨 Aucun koala n'a été stressé pendant l'impression</span>
+  </div>
+</div>
+
+<header>
+  <nav class="wrap nav" aria-label="Navigation principale">
+    <a href="#" class="logo" aria-label="Hello Dito, accueil">
+      <svg><use href="#koala-head"/></svg>
+      <span>hello<b>dito</b></span>
+    </a>
+    <ul>
+      <li><a href="#produits">Produits</a></li>
+      <li><a href="#metiers">Grand format</a></li>
+      <li><a href="#metiers">Créa</a></li>
+      <li><a href="#metiers">Objets pub</a></li>
+      <li><a href="#koala">Le koala ?</a></li>
+    </ul>
+    <span class="spacer"></span>
+    <a href="#devis" class="btn btn-ghost">Devis gratuit</a>
+    <a href="#" class="cart" aria-label="Panier, 2 articles">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <i>2</i>
+    </a>
+    <button class="burger" aria-label="Menu">☰</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">🐨 Imprimerie en ligne · atelier à Monaco · livré en France</span>
+      <h1>Imprimez<br>sans <em>vous prendre</em><br>la tête.</h1>
+      <p class="lead">Flyers, cartes de visite, affiches, roll-up et objets pub, imprimés par un vrai atelier et livrés chez vous. Chaque fichier est relu par un humain avant de partir sous presse. Le koala, lui, supervise.</p>
+      <div class="ctas">
+        <a href="#produits" class="btn btn-primary">Commander mes impressions →</a>
+        <a href="#devis" class="btn btn-ghost">Un projet sur-mesure ?</a>
+      </div>
+      <div class="trust">
+        <span>30 ans de métier</span><span>Contrôle fichier offert</span><span>Imprim'Vert</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="blob"></div>
+      <svg class="koala" role="img" aria-label="Dito le koala tient un flyer"><use href="#koala-full"/></svg>
+      <span class="sticker float f1">Fichier relu ✓</span>
+      <span class="sticker float f2">100 % papier, 0 % stress</span>
+      <span class="sticker float f3">Livré en France 🚚</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUITS ============ -->
+<section id="produits" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="aside">les bestsellers du koala</span>
+        <h2>On imprime <span class="o">(presque)</span> tout.</h2>
+      </div>
+      <p>Choisissez, configurez, envoyez votre fichier. Prix affichés TTC, livraison comprise. <em>(Montants fictifs pour la maquette.)</em></p>
+    </div>
+    <div class="products">
+      <a class="prod" href="#"><div class="vis bg1"><span class="tag">Top vente</span>
+        <svg width="130" height="100" viewBox="0 0 130 100"><rect x="18" y="22" width="90" height="56" rx="6" fill="#fff" stroke="#3B2116" stroke-width="4" transform="rotate(-8 63 50)"/><rect x="26" y="18" width="90" height="56" rx="6" fill="#FF6A1F" stroke="#3B2116" stroke-width="4"/><circle cx="46" cy="40" r="9" fill="#fff"/><rect x="62" y="34" width="40" height="6" rx="3" fill="#fff"/><rect x="62" y="46" width="28" height="6" rx="3" fill="#FFE3CC"/></svg>
+        </div><div class="body"><h3>Cartes de visite</h3><span class="meta">85 × 55 mm · 350 g · mat ou brillant</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg2"><span class="tag">Express</span>
+        <svg width="120" height="110" viewBox="0 0 120 110"><rect x="30" y="8" width="62" height="88" rx="5" fill="#fff" stroke="#3B2116" stroke-width="4" transform="rotate(8 61 52)"/><rect x="24" y="12" width="62" height="88" rx="5" fill="#fff" stroke="#3B2116" stroke-width="4"/><rect x="32" y="22" width="46" height="34" rx="4" fill="#FF6A1F"/><rect x="32" y="64" width="40" height="5" rx="2" fill="#A07C66"/><rect x="32" y="76" width="30" height="5" rx="2" fill="#A07C66"/></svg>
+        </div><div class="body"><h3>Flyers</h3><span class="meta">A6 à A4 · recto ou recto-verso</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg3">
+        <svg width="110" height="120" viewBox="0 0 110 120"><rect x="20" y="6" width="70" height="100" rx="4" fill="#3B2116"/><rect x="26" y="12" width="58" height="88" fill="#FF9A4D"/><circle cx="55" cy="46" r="20" fill="#FFF6EC"/><text x="55" y="86" text-anchor="middle" font-family="Arial" font-weight="800" font-size="14" fill="#3B2116">SALE!</text></svg>
+        </div><div class="body"><h3>Affiches</h3><span class="meta">A3 à 120 × 176 cm</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg4">
+        <svg width="90" height="130" viewBox="0 0 90 130"><rect x="20" y="4" width="50" height="108" rx="3" fill="#fff" stroke="#3B2116" stroke-width="4"/><rect x="26" y="14" width="38" height="30" rx="3" fill="#FF6A1F"/><rect x="26" y="52" width="38" height="5" fill="#A07C66"/><rect x="26" y="62" width="28" height="5" fill="#A07C66"/><rect x="12" y="110" width="66" height="12" rx="6" fill="#3B2116"/></svg>
+        </div><div class="body"><h3>Roll-up</h3><span class="meta">85 × 200 cm · housse incluse</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg2">
+        <svg width="120" height="110" viewBox="0 0 120 110"><circle cx="52" cy="55" r="38" fill="#FF6A1F" stroke="#3B2116" stroke-width="4"/><path d="M70 22 a38 38 0 0 1 20 22 l-20 0z" fill="#FFE3CC" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/><text x="52" y="62" text-anchor="middle" font-family="Arial" font-weight="800" font-size="18" fill="#fff">wow</text></svg>
+        </div><div class="body"><h3>Stickers</h3><span class="meta">Découpe à la forme · vinyle</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg1">
+        <svg width="130" height="100" viewBox="0 0 130 100"><path d="M65 20 l-44 -8 v72 l44 8z" fill="#fff" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/><path d="M65 20 l44 -8 v72 l-44 8z" fill="#FF9A4D" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/><rect x="30" y="30" width="26" height="5" fill="#A07C66"/><rect x="30" y="42" width="20" height="5" fill="#A07C66"/></svg>
+        </div><div class="body"><h3>Brochures & dépliants</h3><span class="meta">Agrafées, pliées, dos carré</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg4">
+        <svg width="140" height="90" viewBox="0 0 140 90"><rect x="10" y="14" width="120" height="62" rx="4" fill="#fff" stroke="#3B2116" stroke-width="4"/><circle cx="18" cy="22" r="4" fill="#3B2116"/><circle cx="122" cy="22" r="4" fill="#3B2116"/><circle cx="18" cy="68" r="4" fill="#3B2116"/><circle cx="122" cy="68" r="4" fill="#3B2116"/><text x="70" y="53" text-anchor="middle" font-family="Arial" font-weight="800" font-size="20" fill="#FF6A1F">OUVERT</text></svg>
+        </div><div class="body"><h3>Bâches & akylux</h3><span class="meta">Intérieur, extérieur, chantier</span><div class="price"><b>dès <span>XX €</span></b><span class="go">→</span></div></div></a>
+      <a class="prod" href="#"><div class="vis bg3"><span class="tag">Petites quantités</span>
+        <svg width="120" height="110" viewBox="0 0 120 110"><path d="M34 34 h52 l-6 62 h-40z" fill="#fff" stroke="#3B2116" stroke-width="4" stroke-linejoin="round"/><path d="M86 46 c16 0 16 26 -2 26" stroke="#3B2116" stroke-width="4" fill="none"/><use href="#koala-head" x="44" y="52" width="32" height="30"/><path d="M50 22 q4 -8 0 -14 M62 22 q4 -8 0 -14 M74 22 q4 -8 0 -14" stroke="#A07C66" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        </div><div class="body"><h3>Objets pub</h3><span class="meta">Mugs, tote bags, stylos…</span><div class="price"><b>sur <span>devis</span></b><span class="go">→</span></div></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ POURQUOI ============ -->
+<section class="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Les géants de l'impression<br>en ligne ont des robots.<br><span class="o">Nous, on a Denis.</span></h2>
+      <p>Même simplicité de commande, mais derrière l'écran il y a une imprimerie de quartier qui tourne depuis 30 ans, et qui décroche son téléphone.</p>
+    </div>
+    <div class="why-grid">
+      <div class="card"><div class="ico">👀</div><h3>Votre fichier relu par un humain</h3><p>Fonds perdus, résolution, couleurs : on vérifie tout avant d'imprimer, et on vous appelle si quelque chose cloche. Sans supplément.</p></div>
+      <div class="card"><div class="ico">✏️</div><h3>Pas de fichier ? Pas de panique.</h3><p>Notre studio Créa conçoit votre visuel aux bonnes dimensions et vous envoie un BAT à valider.</p></div>
+      <div class="card"><div class="ico">🐣</div><h3>Les petites séries, on adore</h3><p>50 flyers pour un pot de départ ou 12 mugs pour l'équipe : aucune commande n'est trop petite.</p></div>
+      <div class="card"><div class="ico">🌿</div><h3>Imprim'Vert, pour de vrai</h3><p>Un atelier labellisé, des papiers et encres plus responsables. Le koala est très à cheval sur les arbres.</p></div>
+      <div class="card"><div class="ico">📞</div><h3>Un numéro, une vraie voix</h3><p>Vous parlez directement à la personne qui imprime votre projet. Pas de ticket n°48 213.</p></div>
+      <div class="card"><div class="ico">🚚</div><h3>Livré partout en France</h3><p>Commande en ligne, expédition depuis l'atelier, suivi du colis jusqu'à votre porte. <em>(délais à préciser)</em></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉTAPES ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="aside">c'est pas sorcier</span><h2>Trois étapes,<br>zéro <span class="o">prise de tête</span>.</h2></div>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Choisissez</h3><p>Le produit, le format, le papier, la quantité. Le prix s'affiche en direct, sans surprise au panier.</p><span class="hand">même à 2h du matin</span></div>
+      <div class="step"><h3>Envoyez votre fichier</h3><p>PDF, JPG, ou un croquis sur une serviette en papier. On vérifie et on vous prévient si besoin.</p><span class="hand">on a vu pire, promis</span></div>
+      <div class="step"><h3>Recevez</h3><p>Imprimé dans notre atelier, emballé avec soin, livré chez vous ou au bureau.</p><span class="hand">le carton sent l'encre fraîche</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KOALA ============ -->
+<section id="koala" style="background:#fff;border-top:3px solid var(--brown);border-bottom:3px solid var(--brown)">
+  <div class="wrap manif">
+    <div class="manif-art"><svg role="img" aria-label="Dito le koala"><use href="#koala-full"/></svg></div>
+    <div>
+      <span class="aside">la question qu'on nous pose tout le temps</span>
+      <h2>Pourquoi <span class="o">un koala</span> ?</h2>
+      <p style="margin-top:18px;font-size:19px;color:var(--brown-2)">Parce qu'un koala, c'est calme, ça s'accroche, et ça ne lâche pas son projet. Exactement ce qu'on veut être pour vous.</p>
+      <div class="facts">
+        <div class="fact"><b>Koala moyen</b><span>dort 20 heures par jour.</span></div>
+        <div class="fact"><b>Dito le koala</b><span>dort <s>20 heures</s> quand vos flyers sont livrés.</span></div>
+        <div class="fact"><b>Régime</b><span>eucalyptus, papier recyclé, et un café illy de temps en temps.</span></div>
+      </div>
+      <div class="family">
+        <svg width="70" height="58"><use href="#elephant"/></svg>
+        <div><b>Et Jumbo, c'est qui ?</b><br>Le grand cousin éléphant de <u>Jumbodito</u>. Même famille, même atelier. Lui, il s'occupe de ce qui est (très) grand.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MÉTIERS ============ -->
+<section id="metiers">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="aside">au-delà du panier</span><h2>Un atelier,<br><span class="o">cinq talents</span>.</h2></div>
+      <p>Pour les projets qui ne rentrent pas dans un formulaire : stands, enseignes, identité visuelle complète.</p>
+    </div>
+    <div class="metiers">
+      <a class="met m1" href="#"><span class="sticker big" style="color:var(--brown)">Posé par l'équipe</span><h3>Grand format & stands</h3><p>Bâches, roll-up, akylux, lettres 3D, stands de salon créés et installés. Avec David-Alexandre, English spoken.</p></a>
+      <a class="met m2" href="#"><h3>Print</h3><p>Papeterie, flyers, brochures, faire-part, tampons, magnets.</p></a>
+      <a class="met m3" href="#"><h3>Créa</h3><p>Logo, charte, mise en page, 3D. Livré prêt à imprimer.</p></a>
+      <a class="met m4" href="#"><h3>Objets pub</h3><p>En petites quantités, avec des délais rapides.</p></a>
+      <a class="met m5" href="#"><h3>Le café ☕</h3><p>Good coffee, good people, good waves. Pour ceux qui passent à l'atelier.</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉQUIPE ============ -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="aside">les humains derrière le koala</span><h2>Vous savez <span class="o">à qui</span> vous parlez.</h2></div></div>
+    <div class="team">
+      <div class="mate"><div class="ph">AV<span class="hand">la boss</span></div><b>Anne-Valérie</b><span>Fondatrice</span></div>
+      <div class="mate"><div class="ph">DA<span class="hand">XXL</span></div><b>David-Alexandre</b><span>Grand format & objets pub</span></div>
+      <div class="mate"><div class="ph">D<span class="hand">les presses</span></div><b>Denis</b><span>Imprimerie</span></div>
+      <div class="mate"><div class="ph">J<span class="hand">vos commandes</span></div><b>Jenny</b><span>Relation clients</span></div>
+      <div class="mate"><div class="ph">C<span class="hand">le café</span></div><b>Chantal</b><span>Le café</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="aside">avant de commander</span><h2>Questions <span class="o">fréquentes</span>.</h2></div></div>
+    <div class="faq">
+      <details open><summary>Vous livrez partout en France ?</summary><p>Oui, la commande se fait en ligne et on expédie depuis l'atelier. Les délais et frais exacts seront affichés au panier.</p></details>
+      <details><summary>Quel fichier dois-je envoyer ?</summary><p>Idéalement un PDF haute définition en CMJN avec 3 mm de fonds perdus. Sinon, envoyez ce que vous avez : on vous dit si ça passe, et le studio peut s'en charger.</p></details>
+      <details><summary>Vous faites les petites quantités ?</summary><p>Oui, c'est même notre spécialité, en particulier pour les objets publicitaires.</p></details>
+      <details><summary>Je peux parler à quelqu'un avant de commander ?</summary><p>Bien sûr. Un appel, un email ou un café à l'atelier : vous tombez sur la personne qui s'occupe de votre projet.</p></details>
+      <details><summary>C'est quoi, Imprim'Vert ?</summary><p>Un label qui garantit une gestion responsable des déchets et des produits d'impression dans l'atelier.</p></details>
+      <details><summary>Le koala est-il disponible pour les anniversaires ?</summary><p>Non. Mais il peut figurer sur vos cartes de vœux si vous insistez très poliment.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta" id="devis">
+  <div class="wrap cta-in">
+    <div>
+      <h2>Un projet un peu fou ?<br>On adore ça.</h2>
+      <p>Décrivez-le en deux lignes, on revient vers vous avec un devis gratuit. Le koala promet de ne pas s'endormir dessus.</p>
+      <form onsubmit="event.preventDefault();this.querySelector('button').textContent='Bien reçu 🐨 (démo)'">
+        <input type="email" placeholder="votre@email.fr" aria-label="Votre email">
+        <button class="btn btn-ghost" type="submit">Demander un devis →</button>
+      </form>
+    </div>
+    <svg class="koala-peek" viewBox="0 0 200 180" role="img" aria-label="Le koala fait coucou"><use href="#koala-head"/></svg>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#" class="logo"><svg width="44" height="44"><use href="#koala-head"/></svg><span>hello<b>dito</b></span></a>
+        <p>Imprimerie en ligne et atelier de création. Cartes de visite, flyers, affiches, grand format et objets publicitaires, livrés partout en France depuis 30 ans d'expérience.</p>
+      </div>
+      <div><h4>Produits</h4><ul><li><a href="#">Cartes de visite</a></li><li><a href="#">Flyers</a></li><li><a href="#">Affiches</a></li><li><a href="#">Roll-up</a></li><li><a href="#">Stickers</a></li></ul></div>
+      <div><h4>Services</h4><ul><li><a href="#">Grand format & stands</a></li><li><a href="#">Studio Créa</a></li><li><a href="#">Objets pub</a></li><li><a href="#">Devis sur-mesure</a></li><li><a href="#">Guide fichiers</a></li></ul></div>
+      <div><h4>L'atelier</h4><ul><li>Le Coronado</li><li>20 av. de Fontvieille</li><li>98000 Monaco</li><li>+377 93 10 11 60</li><li><a href="#">Instagram</a> · <a href="#">Facebook</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© Hello Dito · Maquette de refonte, direction koala</span><span>Imprim'Vert · CGV · Mentions légales · Livraison</span></div>
+  </div>
+</footer>
+</body>
+</html>
