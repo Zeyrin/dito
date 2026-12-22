@@ -48,7 +48,7 @@ MESSAGE = (
 ADRESSE = ""
 
 # Réseaux sociaux. "" = lien masqué.
-INSTAGRAM = "https://www.instagram.com/dito_monaco/"
+INSTAGRAM = "https://www.instagram.com/ditomonaco/"
 FACEBOOK = ""
 
 # Bouton orange en bas. Mettez BANNIERE = None pour l'enlever.
