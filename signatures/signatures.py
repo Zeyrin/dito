@@ -8,6 +8,7 @@ Signatures mail Hello Dito : une seule signature, installée dans le Gmail de to
     python3 signatures.py apercu         écrit apercu.html (ne change rien)
     python3 signatures.py test           installe sur COMPTE_TEST seulement
     python3 signatures.py test x@y.com   installe sur un autre compte seulement
+    python3 signatures.py test-simple    pareil, version simple (sans message ni bouton)
     python3 signatures.py tous           installe sur toute l'équipe
 
 Pour changer la signature : modifiez le bloc RÉGLAGES ci-dessous
@@ -302,7 +303,7 @@ def e(texte):
     return html.escape(str(texte), quote=True)
 
 
-def construire(p, logo):
+def construire(p, logo, simple=False):
     lien = "color:%s;font-weight:bold;text-decoration:none;" % ORANGE
     reseaux = ""
     if INSTAGRAM:
@@ -314,7 +315,7 @@ def construire(p, logo):
     police = "font-family:Arial,Helvetica,sans-serif;"
 
     message = ""
-    if MESSAGE or MESSAGE_PS:
+    if not simple and (MESSAGE or MESSAGE_PS):
         texte = e(MESSAGE).replace("\n", "<br>")
         if MESSAGE_PS:
             texte += ("<br>" if MESSAGE else "") + '<span style="font-style:italic;">%s</span>' % e(MESSAGE_PS)
@@ -323,7 +324,7 @@ def construire(p, logo):
             'padding:8px 12px;%sfont-size:13px;line-height:1.5;color:%s;">%s</div></td></tr>'
             % (FOND_MESSAGE, ORANGE, police, MARRON, texte))
     banniere = ""
-    if BANNIERE and BANNIERE.get("texte"):
+    if not simple and BANNIERE and BANNIERE.get("texte"):
         banniere = (
             '<tr><td style="padding-top:12px;"><a href="%s" target="_blank" style="display:inline-block;'
             'background:%s;color:#ffffff;%sfont-size:12px;font-weight:bold;text-decoration:none;'
@@ -389,9 +390,9 @@ def cmd_apercu(g):
     print("apercu.html écrit (signature de %s)." % COMPTE_TEST)
 
 
-def cmd_test(g, email):
+def cmd_test(g, email, simple=False):
     p = infos_personne(g.utilisateur(email))
-    g.installer(p["email"], construire(p, url_logo(g)))
+    g.installer(p["email"], construire(p, url_logo(g), simple))
     print("✅ Signature installée sur %s. Dans Gmail : Nouveau message pour la voir "
           "(rechargez la page si besoin)." % p["email"])
 
@@ -415,7 +416,7 @@ def cmd_tous(g):
 
 def main():
     args = sys.argv[1:]
-    if not args or args[0] not in ("liste", "apercu", "test", "tous"):
+    if not args or args[0] not in ("liste", "apercu", "test", "test-simple", "tous"):
         print(__doc__)
         return
     g = Google(lire_reglages_installation())
@@ -426,6 +427,8 @@ def main():
             cmd_apercu(g)
         elif args[0] == "test":
             cmd_test(g, args[1] if len(args) > 1 else COMPTE_TEST)
+        elif args[0] == "test-simple":
+            cmd_test(g, args[1] if len(args) > 1 else COMPTE_TEST, simple=True)
         else:
             cmd_tous(g)
     except RuntimeError as ex:

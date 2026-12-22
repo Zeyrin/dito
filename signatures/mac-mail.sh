@@ -2,12 +2,14 @@
 # Installe la signature Dito dans l'app Mail du Mac.
 # Usage (dans le Terminal du Mac) :
 #   curl -fsSL https://raw.githubusercontent.com/Zeyrin/dito/claude/project-thread-5wsv76/signatures/mac-mail.sh | bash -s avd@hellodito.com
+#   ... | bash -s avd@hellodito.com simple     (version sans message ni bouton)
 #
 # Avant : dans Mail > Réglages > Signatures, créer une signature nommée "Dito" contenant juste "x",
 # décocher "Toujours utiliser ma police par défaut", puis quitter Mail.
 set -eu
 
 EMAIL="${1:-}"
+VARIANTE="${2:-}"   # "simple" = sans message ni bouton
 SOURCE="${SOURCE:-https://raw.githubusercontent.com/Zeyrin/dito/claude/project-thread-5wsv76/signatures}"
 if [ -z "$EMAIL" ]; then
   echo "❌ Indiquez l'adresse : ... | bash -s prenom@hellodito.com"; exit 1
@@ -15,8 +17,10 @@ fi
 
 # 1. Récupère la signature
 TMP="$(mktemp)"
-if ! curl -fsSL "$SOURCE/mac/$EMAIL.html" -o "$TMP"; then
-  echo "❌ Pas de signature prête pour $EMAIL. Demandez-la à donkey."; exit 1
+NOMFICHIER="$EMAIL"
+[ -n "$VARIANTE" ] && NOMFICHIER="$EMAIL-$VARIANTE"
+if ! curl -fsSL "$SOURCE/mac/$NOMFICHIER.html" -o "$TMP"; then
+  echo "❌ Pas de signature prête pour $NOMFICHIER. Demandez-la à donkey."; exit 1
 fi
 
 # 2. Ferme Mail (sinon il réécrit le fichier)
@@ -53,6 +57,6 @@ chflags uchg "$FICHIER"
 rm -f "$TMP"
 
 open -a Mail
-echo "✅ C'est fait. Dans Mail : Nouveau message, choisir la signature \"Dito\"."
+echo "✅ C'est fait. Dans Mail : Nouveau message, puis choisir la signature que vous venez de créer."
 echo "   (L'aperçu dans Réglages > Signatures peut rester vide ou bizarre : c'est normal, le mail est bon.)"
 echo "   Sauvegarde de l'ancienne version sur le Bureau."
