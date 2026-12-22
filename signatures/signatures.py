@@ -90,16 +90,16 @@ EQUIPE = {
     "avd@hellodito.com": {"nom": "Anne-Valérie Dray", "poste": "Fondatrice", "telephone": "+377 93 10 11 62"},
     "david@hellodito.com": {"nom": "David-Alexandre Garoscio", "poste": "Directeur exécutif",
                             "telephone": "+377 93 10 11 66"},
-    "natacha@hellodito.com": {"nom": "Natacha Morsain", "poste": "Couteau suisse", "telephone": "+377 93 10 11 60"},
+    "natacha@hellodito.com": {"nom": "Natacha Morsain", "poste": "Couteau suisse 😊", "telephone": "+377 93 10 11 60"},
     "accueil@hellodito.com": {"nom": "Jenny", "poste": "Accueil clientèle", "telephone": "+377 93 10 11 68",
                               "email": "jenny@hellodito.com"},
     "dito@hellodito.com": {"nom": "Dito", "poste": "Accueil clientèle", "telephone": "+377 93 10 11 60"},
-    "grandformat@hellodito.com": {"nom": "L'équipe Grand Format", "poste": "Grand format",
+    "grandformat@hellodito.com": {"nom": "L'équipe Grand Format", "poste": "",
                                   "telephone": "+377 93 10 11 65"},
     "pao@hellodito.com": {"nom": "Gabriel", "poste": "Studio graphique", "telephone": "+377 93 10 11 64",
                           "email": "gabriel@hellodito.com"},
     "romain@hellodito.com": {"nom": "Romain", "poste": "Chargé de production", "telephone": "+377 93 10 11 61"},
-    "yelena@hellodito.com": {"nom": "Yelena", "poste": "Chargé de clientèle", "telephone": "+377 93 10 11 69"},
+    "yelena@hellodito.com": {"nom": "Yelena", "poste": "Chargée de clientèle", "telephone": "+377 93 10 11 69"},
 }
 
 # Portables : à mettre dans reglages.py (jamais en ligne), par exemple
@@ -310,7 +310,8 @@ def infos_personne(user):
         "compte": user["primaryEmail"],
         "email": fiche.get("email") or user["primaryEmail"],
         "nom": fiche.get("nom") or (user.get("name") or {}).get("fullName") or user["primaryEmail"],
-        "poste": fiche.get("poste") or org.get("title") or POSTE_PAR_DEFAUT,
+        # poste "" dans EQUIPE = pas de ligne poste du tout
+        "poste": fiche["poste"] if "poste" in fiche else (org.get("title") or POSTE_PAR_DEFAUT),
         "telephone": fiche.get("telephone") or tel.get("value") or TELEPHONE_PAR_DEFAUT,
         "mobile": fiche.get("mobile") or MOBILES.get(user["primaryEmail"].lower(), ""),
     }
@@ -329,6 +330,8 @@ def construire(p, logo, simple=False):
         reseaux += '&nbsp;·&nbsp;<a href="%s" target="_blank" style="%s">Facebook</a>' % (e(FACEBOOK), lien)
     adresse = e(ADRESSE) + "&nbsp;·&nbsp;" if ADRESSE else ""
     tel_lien = re.sub(r"[^\d+]", "", p["telephone"])
+    ligne_poste = ('<div style="font-size:13px;font-weight:bold;color:%s;padding-bottom:6px;">%s</div>'
+                   % (ORANGE, e(p["poste"]))) if p["poste"] else '<div style="padding-bottom:6px;"></div>'
     mobile = ""
     if p.get("mobile"):
         mobile = ('&nbsp;&nbsp;<span style="color:%s;font-weight:bold;">m.</span>&nbsp;<a href="tel:%s" '
@@ -365,7 +368,7 @@ def construire(p, logo, simple=False):
 </td>
 <td valign="top" style="border-left:2px solid {ORANGE};padding:0 0 0 14px;">
 <div style="font-size:17px;font-weight:bold;color:{MARRON};">{e(p['nom'])}</div>
-<div style="font-size:13px;font-weight:bold;color:{ORANGE};padding-bottom:6px;">{e(p['poste'])}</div>
+{ligne_poste}
 <div style="font-size:12px;color:{MARRON_CLAIR};">
 <span style="color:{ORANGE};font-weight:bold;">t.</span>&nbsp;<a href="tel:{e(tel_lien)}" style="color:{MARRON};text-decoration:none;">{e(p['telephone'])}</a>
 {mobile}
