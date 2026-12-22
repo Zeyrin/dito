@@ -94,7 +94,7 @@ EQUIPE = {
     "accueil@hellodito.com": {"nom": "Jenny", "poste": "Accueil clientèle", "telephone": "+377 93 10 11 68",
                               "email": "jenny@hellodito.com"},
     "dito@hellodito.com": {"nom": "Dito", "poste": "Accueil clientèle", "telephone": "+377 93 10 11 60"},
-    "grandformat@hellodito.com": {"nom": "L'équipe Grand Format", "poste": "",
+    "grandformat@hellodito.com": {"nom": "L'équipe Grand Format", "poste": "Signalétique / Tirage de plan",
                                   "telephone": "+377 93 10 11 65"},
     "pao@hellodito.com": {"nom": "Gabriel", "poste": "Studio graphique", "telephone": "+377 93 10 11 64",
                           "email": "gabriel@hellodito.com"},
