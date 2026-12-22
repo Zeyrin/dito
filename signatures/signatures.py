@@ -59,20 +59,28 @@ TELEPHONE_PAR_DEFAUT = "+377 93 10 11 60"
 POSTE_PAR_DEFAUT = "Team Dito"
 
 # Comptes à ne jamais toucher (boîtes partagées, comptes techniques...).
+# Proposition : les boîtes qui ne sont pas une personne. Enlevez une ligne pour l'inclure.
 COMPTES_EXCLUS = [
-    # "compta@hellodito.com",
+    "accueil@hellodito.com",
+    "assistance@hellodito.com",
+    "contact@hellodito.com",
+    "dito@hellodito.com",
+    "grandformat@hellodito.com",
+    "office@hellodito.com",
+    "pao@hellodito.com",
 ]
 
 # Infos par personne. Elles passent AVANT l'annuaire Google.
 # La clé est l'adresse mail OU le prénom (tel qu'il est dans Google, accents et majuscules ignorés).
-# Champs possibles : nom, poste, telephone.
+# Champs possibles : nom, poste, telephone. Un champ absent = annuaire Google, sinon valeur par défaut.
 EQUIPE = {
     "avd@hellodito.com": {"nom": "Anne-Valérie Dray", "poste": "Fondatrice", "telephone": "+377 93 10 11 62"},
-    # Brouillon d'après le site actuel, à confirmer pendant l'appel :
-    "David-Alexandre": {"poste": "Grand format & Objet pub'", "telephone": "+377 93 10 11 66"},
-    "Denis": {"poste": "Imprimerie"},
-    "Jenny": {"poste": "Boutique"},
-    "Chantal": {"poste": "Internet Café", "telephone": "+377 93 10 11 67"},
+    # À compléter (enlevez le # au début de la ligne) :
+    # "david@hellodito.com": {"poste": "...", "telephone": "+377 93 10 11 .."},
+    # "natacha@hellodito.com": {"poste": "...", "telephone": "+377 93 10 11 .."},
+    # "romain@hellodito.com": {"nom": "Romain ...", "poste": "...", "telephone": "+377 93 10 11 .."},
+    # "yelena@hellodito.com": {"nom": "Yelena ...", "poste": "...", "telephone": "+377 93 10 11 .."},
+    # "admin@hellodito.com": {"poste": "...", "telephone": "+377 93 10 11 .."},
 }
 
 # Couleurs du logo DITO actuel.
