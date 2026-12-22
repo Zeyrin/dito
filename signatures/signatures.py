@@ -40,9 +40,12 @@ LOGO_HAUTEUR = 120
 
 # Message sous la signature. \n = retour à la ligne. "" = pas de message.
 MESSAGE = (
-    "Dito sera fermé du 24 décembre au 3 janvier 2027.\n"
-    "Nous vous souhaitons de très belles fêtes et, chut, un scoop : en 2027, ça déménage…"
+    "Merci pour votre email, nous vous souhaitons de très belles fêtes. "
+    "L'équipe est actuellement en vacances et nous serons de retour en forme le 4 janvier. "
+    "À l'année prochaine !"
 )
+# Ligne en italique sous le message. "" = rien.
+MESSAGE_PS = "PS : En 2027, ça déménage…"
 
 # Adresse postale. "" = masquée.
 ADRESSE = ""
@@ -52,7 +55,9 @@ INSTAGRAM = "https://www.instagram.com/ditomonaco/"
 FACEBOOK = ""
 
 # Bouton orange en bas. Mettez BANNIERE = None pour l'enlever.
-BANNIERE = {"texte": "Découvrez notre catalogue PRINT !", "lien": "https://www.hellodito.com"}
+BANNIERE = None
+# Après les fêtes, pour le remettre :
+# BANNIERE = {"texte": "Découvrez notre catalogue PRINT !", "lien": "https://www.hellodito.com"}
 
 # Valeurs utilisées quand l'annuaire Google est vide pour une personne.
 TELEPHONE_PAR_DEFAUT = "+377 93 10 11 60"
@@ -88,6 +93,13 @@ ORANGE = "#CB4F1C"
 MARRON = "#4D3101"
 MARRON_CLAIR = "#5E441B"
 FOND_MESSAGE = "#F7F1EA"
+
+# Réglages locaux : reglages.py (dans le même dossier) remplace les valeurs ci-dessus.
+# Il n'est jamais écrasé par une mise à jour. Pour l'ouvrir : cloudshell edit reglages.py
+try:
+    from reglages import *  # noqa: F401,F403
+except ImportError:
+    pass
 
 # ======================================================================
 
@@ -297,11 +309,14 @@ def construire(p, logo):
     police = "font-family:Arial,Helvetica,sans-serif;"
 
     message = ""
-    if MESSAGE:
+    if MESSAGE or MESSAGE_PS:
+        texte = e(MESSAGE).replace("\n", "<br>")
+        if MESSAGE_PS:
+            texte += ("<br>" if MESSAGE else "") + '<span style="font-style:italic;">%s</span>' % e(MESSAGE_PS)
         message = (
             '<tr><td style="padding-top:12px;"><div style="background:%s;border-left:3px solid %s;'
             'padding:8px 12px;%sfont-size:13px;line-height:1.5;color:%s;">%s</div></td></tr>'
-            % (FOND_MESSAGE, ORANGE, police, MARRON, e(MESSAGE).replace("\n", "<br>")))
+            % (FOND_MESSAGE, ORANGE, police, MARRON, texte))
     banniere = ""
     if BANNIERE and BANNIERE.get("texte"):
         banniere = (
