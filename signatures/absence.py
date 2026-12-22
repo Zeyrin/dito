@@ -40,7 +40,7 @@ MONACO = timezone(timedelta(hours=1))
 DEBUT = datetime(2026, 12, 24, 0, 0, tzinfo=MONACO)   # premier jour de fermeture, minuit
 FIN = datetime(2027, 1, 4, 0, 0, tzinfo=MONACO)       # jour de reprise, minuit (le répondeur s'arrête)
 
-SUJET = "Dito en pause jusqu'au 4 janvier / Back on 4 January"
+SUJET = "Joyeuses fêtes / Happy Holidays"
 
 # Texte en français, un paragraphe par ligne.
 TEXTE_FR = [
