@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""
+Signatures mail Hello Dito : une seule signature, installée dans le Gmail de toute l'équipe.
+
+À lancer dans Google Cloud Shell, après installer.sh.
+
+    python3 signatures.py liste          montre ce que chacun va recevoir (ne change rien)
+    python3 signatures.py apercu         écrit apercu.html (ne change rien)
+    python3 signatures.py test           installe sur COMPTE_TEST seulement
+    python3 signatures.py test x@y.com   installe sur un autre compte seulement
+    python3 signatures.py tous           installe sur toute l'équipe
+
+Pour changer la signature : modifiez le bloc RÉGLAGES ci-dessous
+(commande : cloudshell edit signatures.py), enregistrez, relancez "tous".
+"""
+
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+
+# ============================== RÉGLAGES ==============================
+
+# Compte utilisé par "test" et dont on reprend le logo actuel.
+COMPTE_TEST = "avd@hellodito.com"
+
+# Logo à gauche. "auto" = reprend le logo déjà présent dans la signature actuelle
+# de COMPTE_TEST (le logo DITO print, design & more + Imprim'Vert).
+# Sinon, collez l'adresse d'une image PNG/JPG en ligne.
+URL_LOGO = "auto"
+LOGO_LARGEUR = 150
+LOGO_HAUTEUR = 120
+
+# Message sous la signature. \n = retour à la ligne. "" = pas de message.
+MESSAGE = (
+    "Dito sera fermé du 24 décembre au 3 janvier 2027.\n"
+    "Nous vous souhaitons de très belles fêtes et, chut, un scoop : en 2027, ça déménage…"
+)
+
+# Adresse postale. "" = masquée.
+ADRESSE = ""
+
+# Réseaux sociaux. "" = lien masqué.
+INSTAGRAM = "https://www.instagram.com/dito_monaco/"
+FACEBOOK = ""
+
+# Bouton orange en bas. Mettez BANNIERE = None pour l'enlever.
+BANNIERE = {"texte": "Découvrez notre catalogue PRINT !", "lien": "https://www.hellodito.com"}
+
+# Valeurs utilisées quand l'annuaire Google est vide pour une personne.
+TELEPHONE_PAR_DEFAUT = "+377 93 10 11 60"
+POSTE_PAR_DEFAUT = "Team Dito"
+
+# Comptes à ne jamais toucher (boîtes partagées, comptes techniques...).
+COMPTES_EXCLUS = [
+    # "compta@hellodito.com",
+]
+
+# Infos par personne. Elles passent AVANT l'annuaire Google.
+# La clé est l'adresse mail OU le prénom (tel qu'il est dans Google, accents et majuscules ignorés).
+# Champs possibles : nom, poste, telephone.
+EQUIPE = {
+    "avd@hellodito.com": {"nom": "Anne-Valérie Dray", "poste": "Fondatrice", "telephone": "+377 93 10 11 62"},
+    # Brouillon d'après le site actuel, à confirmer pendant l'appel :
+    "David-Alexandre": {"poste": "Grand format & Objet pub'", "telephone": "+377 93 10 11 66"},
+    "Denis": {"poste": "Imprimerie"},
+    "Jenny": {"poste": "Boutique"},
+    "Chantal": {"poste": "Internet Café", "telephone": "+377 93 10 11 67"},
+}
+
+# Couleurs du logo DITO actuel.
+ORANGE = "#CB4F1C"
+MARRON = "#4D3101"
+MARRON_CLAIR = "#5E441B"
+FOND_MESSAGE = "#F7F1EA"
+
+# ======================================================================
+
+DOSSIER = os.path.expanduser("~/.signatures-dito")
+SCOPE_GMAIL = "https://www.googleapis.com/auth/gmail.settings.basic"
+SCOPE_ANNUAIRE = "https://www.googleapis.com/auth/admin.directory.user.readonly"
+
+
+def lire_reglages_installation():
+    chemin = os.path.join(DOSSIER, "config.env")
+    if not os.path.exists(chemin):
+        sortir("Installation introuvable : lancez d'abord installer.sh.")
+    conf = {}
+    for ligne in open(chemin, encoding="utf-8"):
+        if "=" in ligne:
+            cle, val = ligne.strip().split("=", 1)
+            conf[cle] = val
+    return conf
+
+
+def sortir(message):
+    print("\n❌ " + message)
+    sys.exit(1)
+
+
+# ---------- Accès Google (sans clé : le compte de service signe via IAM) ----------
+
+def http(methode, url, jeton=None, corps=None, formulaire=None, entetes=None):
+    donnees = None
+    h = dict(entetes or {})
+    if jeton:
+        h["Authorization"] = "Bearer " + jeton
+    if corps is not None:
+        donnees = json.dumps(corps).encode()
+        h["Content-Type"] = "application/json"
+    if formulaire is not None:
+        donnees = urllib.parse.urlencode(formulaire).encode()
+        h["Content-Type"] = "application/x-www-form-urlencoded"
+    req = urllib.request.Request(url, data=donnees, headers=h, method=methode)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as rep:
+            return rep.status, json.loads(rep.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        texte = e.read().decode(errors="replace")
+        try:
+            return e.code, json.loads(texte)
+        except ValueError:
+            return e.code, {"error": texte}
+
+
+class Google:
+    def __init__(self, conf):
+        self.sa = conf["COMPTE_SERVICE"]
+        self.projet = conf["PROJET"]
+        self.admin = conf["ADMIN"]
+        self.jetons = {}
+        self.jeton_gcloud = subprocess.run(
+            ["gcloud", "auth", "print-access-token"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    def jeton(self, email, scope):
+        cle = (email, scope)
+        if cle in self.jetons:
+            return self.jetons[cle]
+        maintenant = int(time.time())
+        contenu = {
+            "iss": self.sa, "sub": email, "scope": scope,
+            "aud": "https://oauth2.googleapis.com/token",
+            "iat": maintenant, "exp": maintenant + 3600,
+        }
+        url = "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:signJwt" % self.sa
+        for essai in range(6):  # les droits tout juste donnés mettent parfois une minute à s'appliquer
+            code, rep = http("POST", url, self.jeton_gcloud, {"payload": json.dumps(contenu)},
+                             entetes={"x-goog-user-project": self.projet})
+            if code == 200:
+                break
+            if code == 403 and essai < 5:
+                time.sleep(15)
+                continue
+            raise RuntimeError("signature refusée (%s) : %s" % (code, rep))
+        code, rep2 = http("POST", "https://oauth2.googleapis.com/token", formulaire={
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "assertion": rep["signedJwt"],
+        })
+        if code != 200:
+            if "unauthorized_client" in json.dumps(rep2):
+                raise RuntimeError(
+                    "la délégation n'est pas (encore) active. Vérifiez l'étape admin.google.com "
+                    "(ID client + 2 autorisations), puis attendez 1 à 5 minutes.")
+            raise RuntimeError("accès refusé pour %s : %s" % (email, rep2))
+        self.jetons[cle] = rep2["access_token"]
+        return self.jetons[cle]
+
+    def utilisateurs(self):
+        jeton = self.jeton(self.admin, SCOPE_ANNUAIRE)
+        tous, page = [], None
+        while True:
+            params = {"customer": "my_customer", "maxResults": 200, "orderBy": "email"}
+            if page:
+                params["pageToken"] = page
+            code, rep = http("GET", "https://admin.googleapis.com/admin/directory/v1/users?"
+                             + urllib.parse.urlencode(params), jeton)
+            if code != 200:
+                raise RuntimeError("annuaire illisible (%s) : %s" % (code, rep))
+            tous += rep.get("users", [])
+            page = rep.get("nextPageToken")
+            if not page:
+                return tous
+
+    def utilisateur(self, email):
+        jeton = self.jeton(self.admin, SCOPE_ANNUAIRE)
+        code, rep = http("GET", "https://admin.googleapis.com/admin/directory/v1/users/"
+                         + urllib.parse.quote(email), jeton)
+        if code != 200:
+            raise RuntimeError("%s introuvable dans l'annuaire (%s)" % (email, code))
+        return rep
+
+    def _url_sendas(self, email):
+        e = urllib.parse.quote(email)
+        return "https://gmail.googleapis.com/gmail/v1/users/%s/settings/sendAs/%s" % (e, e)
+
+    def signature_actuelle(self, email):
+        code, rep = http("GET", self._url_sendas(email), self.jeton(email, SCOPE_GMAIL))
+        if code != 200:
+            raise RuntimeError("signature de %s illisible (%s) : %s" % (email, code, rep))
+        return rep.get("signature", "")
+
+    def installer(self, email, signature_html):
+        code, rep = http("PATCH", self._url_sendas(email), self.jeton(email, SCOPE_GMAIL),
+                         {"signature": signature_html})
+        if code != 200:
+            raise RuntimeError("Gmail a répondu %s : %s" % (code, rep.get("error", rep)))
+
+
+# ---------- Logo ----------
+
+def url_logo(g):
+    if URL_LOGO != "auto":
+        return URL_LOGO
+    memo = os.path.join(DOSSIER, "logo_url")
+    if os.path.exists(memo):
+        return open(memo, encoding="utf-8").read().strip()
+    actuelle = g.signature_actuelle(COMPTE_TEST)
+    trouve = re.search(r'<img[^>]+src="([^"]+)"', actuelle)
+    if not trouve:
+        sortir("Pas de logo trouvé dans la signature actuelle de %s. Collez l'adresse d'une image "
+               "dans URL_LOGO (cloudshell edit signatures.py)." % COMPTE_TEST)
+    url = html.unescape(trouve.group(1))
+    os.makedirs(DOSSIER, exist_ok=True)
+    with open(memo, "w", encoding="utf-8") as f:
+        f.write(url)
+    return url
+
+
+def verifier_logo(url):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as rep:
+            type_ = rep.headers.get("Content-Type", "")
+            return rep.status == 200 and type_.startswith("image/"), type_
+    except Exception as e:  # noqa: BLE001
+        return False, str(e)
+
+
+# ---------- Construction de la signature ----------
+
+def simplifier(texte):
+    t = unicodedata.normalize("NFD", texte or "")
+    return "".join(c for c in t if unicodedata.category(c) != "Mn").lower().strip()
+
+
+def infos_personne(user):
+    email = user["primaryEmail"].lower()
+    prenom = simplifier((user.get("name") or {}).get("givenName", ""))
+    fiche = {}
+    for cle, val in EQUIPE.items():
+        if cle.lower() == email or ("@" not in cle and simplifier(cle) == prenom):
+            fiche = val
+            break
+    orgs = user.get("organizations") or []
+    org = next((o for o in orgs if o.get("primary")), orgs[0] if orgs else {})
+    tels = user.get("phones") or []
+    tel = next((p for p in tels if p.get("type") == "work"), None) \
+        or next((p for p in tels if p.get("type") == "mobile"), None) \
+        or (tels[0] if tels else {})
+    return {
+        "email": user["primaryEmail"],
+        "nom": fiche.get("nom") or (user.get("name") or {}).get("fullName") or user["primaryEmail"],
+        "poste": fiche.get("poste") or org.get("title") or POSTE_PAR_DEFAUT,
+        "telephone": fiche.get("telephone") or tel.get("value") or TELEPHONE_PAR_DEFAUT,
+    }
+
+
+def e(texte):
+    return html.escape(str(texte), quote=True)
+
+
+def construire(p, logo):
+    lien = "color:%s;font-weight:bold;text-decoration:none;" % ORANGE
+    reseaux = ""
+    if INSTAGRAM:
+        reseaux += '&nbsp;·&nbsp;<a href="%s" target="_blank" style="%s">Instagram</a>' % (e(INSTAGRAM), lien)
+    if FACEBOOK:
+        reseaux += '&nbsp;·&nbsp;<a href="%s" target="_blank" style="%s">Facebook</a>' % (e(FACEBOOK), lien)
+    adresse = e(ADRESSE) + "&nbsp;·&nbsp;" if ADRESSE else ""
+    tel_lien = re.sub(r"[^\d+]", "", p["telephone"])
+    police = "font-family:Arial,Helvetica,sans-serif;"
+
+    message = ""
+    if MESSAGE:
+        message = (
+            '<tr><td style="padding-top:12px;"><div style="background:%s;border-left:3px solid %s;'
+            'padding:8px 12px;%sfont-size:13px;line-height:1.5;color:%s;">%s</div></td></tr>'
+            % (FOND_MESSAGE, ORANGE, police, MARRON, e(MESSAGE).replace("\n", "<br>")))
+    banniere = ""
+    if BANNIERE and BANNIERE.get("texte"):
+        banniere = (
+            '<tr><td style="padding-top:12px;"><a href="%s" target="_blank" style="display:inline-block;'
+            'background:%s;color:#ffffff;%sfont-size:12px;font-weight:bold;text-decoration:none;'
+            'padding:7px 16px;border-radius:4px;">%s</a></td></tr>'
+            % (e(BANNIERE["lien"]), ORANGE, police, e(BANNIERE["texte"])))
+
+    s = f"""
+<table cellpadding="0" cellspacing="0" border="0" style="{police}color:{MARRON};font-size:13px;line-height:1.4;">
+<tr><td>
+<table cellpadding="0" cellspacing="0" border="0" style="{police}color:{MARRON};font-size:13px;line-height:1.4;">
+<tr>
+<td valign="top" style="padding:4px 14px 0 0;">
+<a href="https://www.hellodito.com" target="_blank" style="text-decoration:none;">
+<img src="{e(logo)}" width="{LOGO_LARGEUR}" height="{LOGO_HAUTEUR}" alt="DITO print, design &amp; more"
+ style="display:block;border:0;width:{LOGO_LARGEUR}px;height:{LOGO_HAUTEUR}px;"></a>
+</td>
+<td valign="top" style="border-left:2px solid {ORANGE};padding:0 0 0 14px;">
+<div style="font-size:17px;font-weight:bold;color:{MARRON};">{e(p['nom'])}</div>
+<div style="font-size:13px;font-weight:bold;color:{ORANGE};padding-bottom:6px;">{e(p['poste'])}</div>
+<div style="font-size:12px;color:{MARRON_CLAIR};">
+<span style="color:{ORANGE};font-weight:bold;">t.</span>&nbsp;<a href="tel:{e(tel_lien)}" style="color:{MARRON};text-decoration:none;">{e(p['telephone'])}</a>
+&nbsp;&nbsp;<span style="color:{ORANGE};font-weight:bold;">@</span>&nbsp;<a href="mailto:{e(p['email'])}" style="color:{MARRON};text-decoration:none;">{e(p['email'])}</a>
+</div>
+<div style="font-size:12px;color:{MARRON_CLAIR};">
+{adresse}<a href="https://www.hellodito.com" target="_blank" style="{lien}">hellodito.com</a>{reseaux}
+</div>
+</td>
+</tr>
+</table>
+</td></tr>
+{message}
+{banniere}
+</table>"""
+    s = re.sub(r"\s*\n\s*", " ", s).strip()
+    if len(s) > 10000:
+        raise RuntimeError("signature trop longue (%d caractères, max 10 000)" % len(s))
+    return s
+
+
+# ---------- Commandes ----------
+
+def equipe_active(g):
+    exclus = {x.lower() for x in COMPTES_EXCLUS}
+    return [u for u in g.utilisateurs()
+            if not u.get("suspended") and not u.get("archived") and u["primaryEmail"].lower() not in exclus]
+
+
+def cmd_liste(g):
+    logo = url_logo(g)
+    ok, info = verifier_logo(logo)
+    print("Logo : %s\n       %s\n" % (logo, "✅ image en ligne" if ok else "⚠️  injoignable : " + info))
+    print("%-32s %-26s %-28s %s" % ("ADRESSE", "NOM", "POSTE", "TÉLÉPHONE"))
+    for u in equipe_active(g):
+        p = infos_personne(u)
+        print("%-32s %-26s %-28s %s" % (p["email"], p["nom"][:26], p["poste"][:28], p["telephone"]))
+    print("\nÀ corriger ? cloudshell edit signatures.py (bloc EQUIPE), puis relancez cette commande.")
+
+
+def cmd_apercu(g):
+    p = infos_personne(g.utilisateur(COMPTE_TEST))
+    with open("apercu.html", "w", encoding="utf-8") as f:
+        f.write("<!doctype html><meta charset=utf-8><body style='padding:24px'>" + construire(p, url_logo(g)))
+    print("apercu.html écrit (signature de %s)." % COMPTE_TEST)
+
+
+def cmd_test(g, email):
+    p = infos_personne(g.utilisateur(email))
+    g.installer(p["email"], construire(p, url_logo(g)))
+    print("✅ Signature installée sur %s. Dans Gmail : Nouveau message pour la voir "
+          "(rechargez la page si besoin)." % p["email"])
+
+
+def cmd_tous(g):
+    logo = url_logo(g)
+    ok, erreurs = [], []
+    for u in equipe_active(g):
+        p = infos_personne(u)
+        try:
+            g.installer(p["email"], construire(p, logo))
+            ok.append(p["email"])
+            print("  ✅ " + p["email"])
+        except Exception as ex:  # noqa: BLE001
+            erreurs.append(p["email"])
+            print("  ❌ %s : %s" % (p["email"], ex))
+    print("\n%d signature(s) installée(s), %d erreur(s)." % (len(ok), len(erreurs)))
+    if erreurs:
+        print("Une erreur « Mail service not enabled » = compte sans Gmail : ajoutez-le à COMPTES_EXCLUS.")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] not in ("liste", "apercu", "test", "tous"):
+        print(__doc__)
+        return
+    g = Google(lire_reglages_installation())
+    try:
+        if args[0] == "liste":
+            cmd_liste(g)
+        elif args[0] == "apercu":
+            cmd_apercu(g)
+        elif args[0] == "test":
+            cmd_test(g, args[1] if len(args) > 1 else COMPTE_TEST)
+        else:
+            cmd_tous(g)
+    except RuntimeError as ex:
+        sortir(str(ex))
+
+
+if __name__ == "__main__":
+    main()
