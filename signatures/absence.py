@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""
+Réponse automatique d'absence (répondeur Gmail) pour une ou plusieurs adresses Dito.
+Utilise la même autorisation que signatures.py (aucun réglage en plus).
+
+    python3 absence.py etat                              montre le répondeur de chaque adresse (ne change rien)
+    python3 absence.py activer contact@hellodito.com ... active le répondeur sur ces adresses
+    python3 absence.py activer                           active sur la liste ADRESSES ci-dessous
+    python3 absence.py desactiver contact@hellodito.com  coupe le répondeur (sans adresse : liste ADRESSES)
+
+Le répondeur démarre et s'arrête tout seul aux dates DEBUT et FIN : on peut l'activer dès maintenant.
+"""
+
+import sys
+from datetime import datetime, timedelta, timezone
+
+from signatures import Google, http, lire_reglages_installation, sortir, urllib, SCOPE_GMAIL
+
+# ============================== RÉGLAGES ==============================
+
+# Adresses concernées si on n'en donne pas dans la commande. Vide tant que la liste n'est pas validée.
+ADRESSES = [
+    # "contact@hellodito.com",
+]
+
+# Heure de Monaco en hiver (UTC+1).
+MONACO = timezone(timedelta(hours=1))
+DEBUT = datetime(2026, 12, 24, 0, 0, tzinfo=MONACO)   # premier jour de fermeture, minuit
+FIN = datetime(2027, 1, 4, 0, 0, tzinfo=MONACO)       # jour de reprise, minuit (le répondeur s'arrête)
+
+SUJET = "Dito est fermé jusqu'au 4 janvier / Closed until January 4"
+
+TEXTE = """Bonjour,
+
+Merci pour votre message. Dito est fermé du 24 décembre 2026 au 3 janvier 2027 inclus.
+Nous vous répondrons dès notre retour, à partir du lundi 4 janvier.
+
+Très belles fêtes de fin d'année ! Et chut, un scoop : en 2027, ça déménage…
+
+L'équipe Dito
+www.hellodito.com
+
+---
+
+Hello,
+
+Thank you for your message. Dito is closed from December 24, 2026 to January 3, 2027.
+We will get back to you when we reopen on Monday, January 4.
+
+Happy holidays!
+
+The Dito team"""
+
+# True = ne répond qu'aux personnes de vos contacts. False = répond à tout le monde.
+SEULEMENT_CONTACTS = False
+
+# ======================================================================
+
+
+def url_vacation(email):
+    e = urllib.parse.quote(email)
+    return "https://gmail.googleapis.com/gmail/v1/users/%s/settings/vacation" % e
+
+
+def ms(dt):
+    return int(dt.timestamp() * 1000)
+
+
+def date_lisible(valeur):
+    if not valeur:
+        return "-"
+    return datetime.fromtimestamp(int(valeur) / 1000, MONACO).strftime("%d/%m/%Y %H:%M")
+
+
+def cmd_etat(g):
+    print("%-32s %-10s %-17s %-17s %s" % ("ADRESSE", "RÉPONDEUR", "DÉBUT", "FIN", "SUJET"))
+    for u in g.utilisateurs():
+        if u.get("suspended") or u.get("archived"):
+            continue
+        email = u["primaryEmail"]
+        try:
+            code, v = http("GET", url_vacation(email), g.jeton(email, SCOPE_GMAIL))
+        except RuntimeError as ex:
+            print("%-32s ❌ %s" % (email, ex))
+            continue
+        if code != 200:
+            print("%-32s ❌ %s" % (email, v.get("error", v)))
+            continue
+        actif = "✅ oui" if v.get("enableAutoReply") else "non"
+        print("%-32s %-10s %-17s %-17s %s" % (email, actif, date_lisible(v.get("startTime")),
+                                              date_lisible(v.get("endTime")), v.get("responseSubject", "")[:40]))
+
+
+def regler(g, adresses, activer):
+    if not adresses:
+        sortir("Aucune adresse. Exemple : python3 absence.py %s contact@hellodito.com accueil@hellodito.com"
+               % ("activer" if activer else "desactiver"))
+    corps = {"enableAutoReply": False}
+    if activer:
+        corps = {
+            "enableAutoReply": True,
+            "responseSubject": SUJET,
+            "responseBodyPlainText": TEXTE,
+            "restrictToContacts": SEULEMENT_CONTACTS,
+            "restrictToDomain": False,
+            "startTime": str(ms(DEBUT)),
+            "endTime": str(ms(FIN)),
+        }
+    erreurs = 0
+    for email in adresses:
+        try:
+            code, rep = http("PUT", url_vacation(email), g.jeton(email, SCOPE_GMAIL), corps)
+            if code != 200:
+                raise RuntimeError("Gmail a répondu %s : %s" % (code, rep.get("error", rep)))
+            print("  ✅ %s : répondeur %s" % (email, "programmé du %s au %s" % (
+                DEBUT.strftime("%d/%m/%Y"), (FIN - timedelta(days=1)).strftime("%d/%m/%Y")) if activer else "coupé"))
+        except RuntimeError as ex:
+            erreurs += 1
+            print("  ❌ %s : %s" % (email, ex))
+    if erreurs:
+        print("\n%d erreur(s)." % erreurs)
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] not in ("etat", "activer", "desactiver"):
+        print(__doc__)
+        return
+    g = Google(lire_reglages_installation())
+    adresses = args[1:] or ADRESSES
+    if args[0] == "etat":
+        cmd_etat(g)
+    else:
+        regler(g, adresses, args[0] == "activer")
+
+
+if __name__ == "__main__":
+    main()
