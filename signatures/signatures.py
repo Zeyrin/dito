@@ -9,6 +9,7 @@ Signatures mail Hello Dito : une seule signature, installée dans le Gmail de to
     python3 signatures.py test           installe sur COMPTE_TEST seulement
     python3 signatures.py test x@y.com   installe sur un autre compte seulement
     python3 signatures.py test-simple    pareil, version simple (sans message ni bouton)
+    python3 signatures.py simple a@.. b@..  version simple sur ces adresses précises
     python3 signatures.py tous           installe sur toute l'équipe
 
 Pour changer la signature : modifiez le bloc RÉGLAGES ci-dessous
@@ -83,15 +84,18 @@ COMPTES_EXCLUS = []
 
 # Infos par personne. Elles passent AVANT l'annuaire Google.
 # La clé est l'adresse mail OU le prénom (tel qu'il est dans Google, accents et majuscules ignorés).
-# Champs possibles : nom, poste, telephone. Un champ absent = annuaire Google, sinon valeur par défaut.
+# Champs possibles : nom, poste, telephone, email (adresse AFFICHÉE si différente du compte).
+# Un champ absent = annuaire Google, sinon valeur par défaut.
 EQUIPE = {
     "avd@hellodito.com": {"nom": "Anne-Valérie Dray", "poste": "Fondatrice", "telephone": "+377 93 10 11 62"},
-    # À compléter (enlevez le # au début de la ligne) :
-    # "david@hellodito.com": {"poste": "...", "telephone": "+377 93 10 11 .."},
-    # "natacha@hellodito.com": {"poste": "...", "telephone": "+377 93 10 11 .."},
-    # "romain@hellodito.com": {"nom": "Romain ...", "poste": "...", "telephone": "+377 93 10 11 .."},
-    # "yelena@hellodito.com": {"nom": "Yelena ...", "poste": "...", "telephone": "+377 93 10 11 .."},
-    # "admin@hellodito.com": {"poste": "...", "telephone": "+377 93 10 11 .."},
+    "accueil@hellodito.com": {"nom": "Jenny", "poste": "Accueil clientèle", "telephone": "+377 93 10 11 68",
+                              "email": "jenny@hellodito.com"},
+    "romain@hellodito.com": {"nom": "Romain"},
+    "yelena@hellodito.com": {"nom": "Yelena"},
+    "dito@hellodito.com": {"nom": "Dito"},
+    "grandformat@hellodito.com": {"nom": "Dito Grand Format"},
+    "pao@hellodito.com": {"nom": "Dito PAO"},
+    # À compléter : poste et ligne directe de david, natacha, romain, yelena.
 }
 
 # Couleurs du logo DITO actuel.
@@ -102,10 +106,12 @@ FOND_MESSAGE = "#F7F1EA"
 
 # Réglages locaux : reglages.py (dans le même dossier) remplace les valeurs ci-dessus.
 # Il n'est jamais écrasé par une mise à jour. Pour l'ouvrir : cloudshell edit reglages.py
+_EQUIPE_KIT = EQUIPE
 try:
     from reglages import *  # noqa: F401,F403
 except ImportError:
     pass
+EQUIPE = {**_EQUIPE_KIT, **EQUIPE}  # vos fiches de reglages.py passent avant celles du kit
 
 # ======================================================================
 
@@ -292,7 +298,8 @@ def infos_personne(user):
         or next((p for p in tels if p.get("type") == "mobile"), None) \
         or (tels[0] if tels else {})
     return {
-        "email": user["primaryEmail"],
+        "compte": user["primaryEmail"],
+        "email": fiche.get("email") or user["primaryEmail"],
         "nom": fiche.get("nom") or (user.get("name") or {}).get("fullName") or user["primaryEmail"],
         "poste": fiche.get("poste") or org.get("title") or POSTE_PAR_DEFAUT,
         "telephone": fiche.get("telephone") or tel.get("value") or TELEPHONE_PAR_DEFAUT,
@@ -379,7 +386,7 @@ def cmd_liste(g):
     print("%-32s %-26s %-28s %s" % ("ADRESSE", "NOM", "POSTE", "TÉLÉPHONE"))
     for u in equipe_active(g):
         p = infos_personne(u)
-        print("%-32s %-26s %-28s %s" % (p["email"], p["nom"][:26], p["poste"][:28], p["telephone"]))
+        print("%-32s %-26s %-28s %s" % (p["compte"], p["nom"][:26], p["poste"][:28], p["telephone"]))
     print("\nÀ corriger ? cloudshell edit signatures.py (bloc EQUIPE), puis relancez cette commande.")
 
 
@@ -392,9 +399,9 @@ def cmd_apercu(g):
 
 def cmd_test(g, email, simple=False):
     p = infos_personne(g.utilisateur(email))
-    g.installer(p["email"], construire(p, url_logo(g), simple))
+    g.installer(p["compte"], construire(p, url_logo(g), simple))
     print("✅ Signature installée sur %s. Dans Gmail : Nouveau message pour la voir "
-          "(rechargez la page si besoin)." % p["email"])
+          "(rechargez la page si besoin)." % p["compte"])
 
 
 def cmd_tous(g):
@@ -403,20 +410,37 @@ def cmd_tous(g):
     for u in equipe_active(g):
         p = infos_personne(u)
         try:
-            g.installer(p["email"], construire(p, logo))
-            ok.append(p["email"])
-            print("  ✅ " + p["email"])
+            g.installer(p["compte"], construire(p, logo))
+            ok.append(p["compte"])
+            print("  ✅ " + p["compte"])
         except Exception as ex:  # noqa: BLE001
-            erreurs.append(p["email"])
-            print("  ❌ %s : %s" % (p["email"], ex))
+            erreurs.append(p["compte"])
+            print("  ❌ %s : %s" % (p["compte"], ex))
     print("\n%d signature(s) installée(s), %d erreur(s)." % (len(ok), len(erreurs)))
     if erreurs:
         print("Une erreur « Mail service not enabled » = compte sans Gmail : ajoutez-le à COMPTES_EXCLUS.")
 
 
+def cmd_simple(g, adresses):
+    """Installe la version simple sur les adresses données (même les boîtes communes)."""
+    if not adresses:
+        sortir("Exemple : python3 signatures.py simple david@hellodito.com natacha@hellodito.com")
+    logo = url_logo(g)
+    erreurs = 0
+    for email in adresses:
+        try:
+            p = infos_personne(g.utilisateur(email))
+            g.installer(p["compte"], construire(p, logo, simple=True))
+            print("  ✅ %s (%s, %s, %s)" % (p["compte"], p["nom"], p["poste"], p["telephone"]))
+        except Exception as ex:  # noqa: BLE001
+            erreurs += 1
+            print("  ❌ %s : %s" % (email, ex))
+    print("\n%d installée(s), %d erreur(s)." % (len(adresses) - erreurs, erreurs))
+
+
 def main():
     args = sys.argv[1:]
-    if not args or args[0] not in ("liste", "apercu", "test", "test-simple", "tous"):
+    if not args or args[0] not in ("liste", "apercu", "test", "test-simple", "simple", "tous"):
         print(__doc__)
         return
     g = Google(lire_reglages_installation())
@@ -427,6 +451,8 @@ def main():
             cmd_apercu(g)
         elif args[0] == "test":
             cmd_test(g, args[1] if len(args) > 1 else COMPTE_TEST)
+        elif args[0] == "simple":
+            cmd_simple(g, args[1:])
         elif args[0] == "test-simple":
             cmd_test(g, args[1] if len(args) > 1 else COMPTE_TEST, simple=True)
         else:
