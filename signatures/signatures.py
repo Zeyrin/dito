@@ -40,12 +40,17 @@ LOGO_HAUTEUR = 120
 
 # Message sous la signature. \n = retour à la ligne. "" = pas de message.
 MESSAGE = (
-    "Merci pour votre email, nous vous souhaitons de très belles fêtes. "
-    "L'équipe est actuellement en vacances et nous serons de retour en forme le 4 janvier. "
-    "À l'année prochaine !"
+    "Dito sera fermé du 24 décembre au 3 janvier 2027.\n"
+    "Nous vous souhaitons de très belles fêtes et, chut, un scoop : en 2027, ça déménage…"
 )
 # Ligne en italique sous le message. "" = rien.
-MESSAGE_PS = "PS : En 2027, ça déménage…"
+MESSAGE_PS = ""
+
+# Variante gardée de côté :
+# MESSAGE = ("Merci pour votre email, nous vous souhaitons de très belles fêtes. "
+#            "L'équipe est actuellement en vacances et nous serons de retour en forme le 4 janvier. "
+#            "À l'année prochaine !")
+# MESSAGE_PS = "PS : En 2027, ça déménage…"
 
 # Adresse postale. "" = masquée.
 ADRESSE = ""
@@ -55,17 +60,14 @@ INSTAGRAM = "https://www.instagram.com/ditomonaco/"
 FACEBOOK = ""
 
 # Bouton orange en bas. Mettez BANNIERE = None pour l'enlever.
-BANNIERE = None
-# Après les fêtes, pour le remettre :
-# BANNIERE = {"texte": "Découvrez notre catalogue PRINT !", "lien": "https://www.hellodito.com"}
+BANNIERE = {"texte": "Découvrez notre catalogue PRINT !", "lien": "https://www.hellodito.com"}
 
 # Valeurs utilisées quand l'annuaire Google est vide pour une personne.
 TELEPHONE_PAR_DEFAUT = "+377 93 10 11 60"
 POSTE_PAR_DEFAUT = "Team Dito"
 
-# Comptes à ne jamais toucher (boîtes partagées, comptes techniques...).
-# Proposition : les boîtes qui ne sont pas une personne. Enlevez une ligne pour l'inclure.
-COMPTES_EXCLUS = [
+# Boîtes communes, jamais touchées par "tous". Pour en inclure une, enlevez-la de cette liste.
+BOITES_COMMUNES = [
     "accueil@hellodito.com",
     "assistance@hellodito.com",
     "contact@hellodito.com",
@@ -74,6 +76,9 @@ COMPTES_EXCLUS = [
     "office@hellodito.com",
     "pao@hellodito.com",
 ]
+
+# Autres comptes à ne jamais toucher.
+COMPTES_EXCLUS = []
 
 # Infos par personne. Elles passent AVANT l'annuaire Google.
 # La clé est l'adresse mail OU le prénom (tel qu'il est dans Google, accents et majuscules ignorés).
@@ -361,7 +366,7 @@ def construire(p, logo):
 # ---------- Commandes ----------
 
 def equipe_active(g):
-    exclus = {x.lower() for x in COMPTES_EXCLUS}
+    exclus = {x.lower() for x in list(COMPTES_EXCLUS) + list(BOITES_COMMUNES)}
     return [u for u in g.utilisateurs()
             if not u.get("suspended") and not u.get("archived") and u["primaryEmail"].lower() not in exclus]
 

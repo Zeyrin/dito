@@ -11,6 +11,7 @@ Utilise la même autorisation que signatures.py (aucun réglage en plus).
 Le répondeur démarre et s'arrête tout seul aux dates DEBUT et FIN : on peut l'activer dès maintenant.
 """
 
+import html
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -20,7 +21,14 @@ from signatures import Google, http, lire_reglages_installation, sortir, urllib,
 
 # Adresses concernées si on n'en donne pas dans la commande. Vide tant que la liste n'est pas validée.
 ADRESSES = [
-    # "contact@hellodito.com",
+    "dito@hellodito.com",
+    "accueil@hellodito.com",
+    "david@hellodito.com",
+    "grandformat@hellodito.com",
+    "natacha@hellodito.com",
+    "pao@hellodito.com",
+    "romain@hellodito.com",
+    "yelena@hellodito.com",
 ]
 
 # Heure de Monaco en hiver (UTC+1).
@@ -28,28 +36,12 @@ MONACO = timezone(timedelta(hours=1))
 DEBUT = datetime(2026, 12, 24, 0, 0, tzinfo=MONACO)   # premier jour de fermeture, minuit
 FIN = datetime(2027, 1, 4, 0, 0, tzinfo=MONACO)       # jour de reprise, minuit (le répondeur s'arrête)
 
-SUJET = "Dito est fermé jusqu'au 4 janvier / Closed until January 4"
+SUJET = "Dito est fermé jusqu'au 3 janvier inclus"
 
-TEXTE = """Bonjour,
-
-Merci pour votre message. Dito est fermé du 24 décembre 2026 au 3 janvier 2027 inclus.
-Nous vous répondrons dès notre retour, à partir du lundi 4 janvier.
-
-Très belles fêtes de fin d'année ! Et chut, un scoop : en 2027, ça déménage…
-
-L'équipe Dito
-www.hellodito.com
-
----
-
-Hello,
-
-Thank you for your message. Dito is closed from December 24, 2026 to January 3, 2027.
-We will get back to you when we reopen on Monday, January 4.
-
-Happy holidays!
-
-The Dito team"""
+TEXTE = ("Merci pour votre email, nous vous souhaitons de très belles fêtes. "
+         "L'équipe est actuellement en vacances et nous serons de retour en forme le 4 janvier. "
+         "À l'année prochaine !")
+PS = "PS : En 2027, ça déménage…"
 
 # True = ne répond qu'aux personnes de vos contacts. False = répond à tout le monde.
 SEULEMENT_CONTACTS = False
@@ -100,7 +92,7 @@ def regler(g, adresses, activer):
         corps = {
             "enableAutoReply": True,
             "responseSubject": SUJET,
-            "responseBodyPlainText": TEXTE,
+            "responseBodyHtml": "<div>%s</div><div><i>%s</i></div>" % (html.escape(TEXTE, quote=False), html.escape(PS, quote=False)),
             "restrictToContacts": SEULEMENT_CONTACTS,
             "restrictToDomain": False,
             "startTime": str(ms(DEBUT)),
